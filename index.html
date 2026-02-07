@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Screenshot Diff Monitor</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <div class="grain"></div>
+    <header class="site-header">
+      <div class="logo">
+        <span class="orb"></span>
+        <div>
+          <p class="brand">Screenshot Diff Monitor</p>
+          <p class="tag">Catch layout and price changes before customers do.</p>
+        </div>
+      </div>
+      <nav>
+        <a href="#create">Create monitor</a>
+        <a href="#live">Live preview</a>
+        <a href="#pricing">Pricing</a>
+        <button class="ghost" id="demoBtn">Load demo</button>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">Always-on landing page QA</p>
+          <h1>Know the moment a landing page drifts, glitches, or changes price.</h1>
+          <p class="lede">
+            Monitor any URL with scheduled screenshots, smart visual diffs, and instant alerts. Ideal for pricing
+            pages, marketing campaigns, and competitor watchlists.
+          </p>
+          <div class="hero-actions">
+            <button class="primary" id="scrollToCreate">Create a monitor</button>
+            <button class="secondary" id="simulateBtn">Simulate check</button>
+          </div>
+          <div class="stats">
+            <div>
+              <p class="stat">99.3%</p>
+              <p class="label">capture success</p>
+            </div>
+            <div>
+              <p class="stat">2.1s</p>
+              <p class="label">avg diff render</p>
+            </div>
+            <div>
+              <p class="stat">3 zones</p>
+              <p class="label">geo checking</p>
+            </div>
+          </div>
+        </div>
+        <div class="hero-art">
+          <div class="panel">
+            <div class="panel-header">
+              <span>Latest diff</span>
+              <span class="pill alert">Change detected</span>
+            </div>
+            <div class="diff-visual">
+              <div class="shot before">
+                <span>Before</span>
+              </div>
+              <div class="shot after">
+                <span>After</span>
+                <div class="heat"></div>
+              </div>
+            </div>
+            <div class="panel-footer">
+              <div>
+                <p class="label">Price change</p>
+                <p class="stat-small">$149 → $129</p>
+              </div>
+              <div>
+                <p class="label">Layout drift</p>
+                <p class="stat-small">CTA moved 32px</p>
+              </div>
+            </div>
+          </div>
+          <div class="panel ghost-panel">
+            <div class="panel-header">
+              <span>Monitoring queue</span>
+              <span class="pill">Next run: 14m</span>
+            </div>
+            <ul class="queue">
+              <li>
+                <span class="dot"></span>
+                <div>
+                  <p class="queue-title">acme.com/pricing</p>
+                  <p class="queue-sub">Desktop · Hourly</p>
+                </div>
+              </li>
+              <li>
+                <span class="dot warning"></span>
+                <div>
+                  <p class="queue-title">launchkit.io</p>
+                  <p class="queue-sub">Mobile · 15 min</p>
+                </div>
+              </li>
+              <li>
+                <span class="dot"></span>
+                <div>
+                  <p class="queue-title">nova.ai/home</p>
+                  <p class="queue-sub">Desktop · Daily</p>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="grid" id="create">
+        <div class="card">
+          <div class="card-header">
+            <h2>Create a monitor</h2>
+            <p>Track a page, choose the cadence, and define what counts as a change.</p>
+          </div>
+          <form id="monitorForm">
+            <label>
+              Target URL
+              <input type="url" name="url" placeholder="https://example.com/pricing" required />
+            </label>
+            <div class="two">
+              <label>
+                Check frequency
+                <select name="frequency">
+                  <option value="15m">Every 15 min</option>
+                  <option value="hourly" selected>Hourly</option>
+                  <option value="daily">Daily</option>
+                </select>
+              </label>
+              <label>
+                Viewport
+                <select name="viewport">
+                  <option value="desktop" selected>Desktop 1440px</option>
+                  <option value="mobile">Mobile 390px</option>
+                </select>
+              </label>
+            </div>
+            <label>
+              Price selector (optional)
+              <input type="text" name="selector" placeholder=".price, #billing-amount" />
+            </label>
+            <label>
+              Ignore region (optional)
+              <input type="text" name="ignore" placeholder="Header, cookie banner" />
+            </label>
+            <label>
+              Sensitivity
+              <input type="range" name="sensitivity" min="1" max="10" value="6" />
+            </label>
+            <button class="primary" type="submit">Add monitor</button>
+          </form>
+        </div>
+
+        <div class="card list-card">
+          <div class="card-header">
+            <h2>Active monitors</h2>
+            <p>Tap a monitor to inspect the latest diff.</p>
+          </div>
+          <div id="monitorList" class="monitor-list"></div>
+        </div>
+      </section>
+
+      <section class="live" id="live">
+        <div class="live-header">
+          <div>
+            <p class="eyebrow">Live preview</p>
+            <h2>See exactly what changed.</h2>
+          </div>
+          <div class="live-actions">
+            <button class="secondary" id="toggleOverlay">Toggle heatmap</button>
+            <button class="ghost" id="exportBtn">Export diff</button>
+          </div>
+        </div>
+        <div class="live-body">
+          <div class="live-shot">
+            <div class="live-shot-header">
+              <span>Baseline</span>
+              <span class="pill">Captured</span>
+            </div>
+            <div class="live-frame" id="baselineFrame">
+              <div class="content-block"></div>
+              <div class="content-block"></div>
+              <div class="content-block"></div>
+              <div class="cta-block"></div>
+            </div>
+          </div>
+          <div class="live-shot">
+            <div class="live-shot-header">
+              <span>Latest</span>
+              <span class="pill alert" id="changePill">No change</span>
+            </div>
+            <div class="live-frame" id="latestFrame">
+              <div class="content-block"></div>
+              <div class="content-block"></div>
+              <div class="content-block"></div>
+              <div class="cta-block"></div>
+              <div class="heatmap" id="heatmap"></div>
+            </div>
+            <div class="diff-report" id="diffReport">
+              <div>
+                <p class="label">Change type</p>
+                <p class="stat-small" id="changeType">None detected</p>
+              </div>
+              <div>
+                <p class="label">Confidence</p>
+                <p class="stat-small" id="confidence">0%</p>
+              </div>
+              <div>
+                <p class="label">Last checked</p>
+                <p class="stat-small" id="lastChecked">—</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="steps" id="pricing">
+        <div class="steps-copy">
+          <p class="eyebrow">How it works</p>
+          <h2>Pixel diffing plus smart price detection.</h2>
+          <p class="lede">
+            We combine visual comparison with DOM-aware rules to prevent false positives from animations or cookie
+            banners.
+          </p>
+          <ul>
+            <li>Capture with Playwright at multiple viewports and regions.</li>
+            <li>Mask volatile areas before diffing.</li>
+            <li>Detect price changes with selectors or regex.</li>
+          </ul>
+        </div>
+        <div class="pricing">
+          <div class="price-card">
+            <h3>Starter</h3>
+            <p class="price">$29</p>
+            <p class="label">per month</p>
+            <button class="secondary">Start monitoring</button>
+            <ul>
+              <li>10 monitors</li>
+              <li>Hourly checks</li>
+              <li>Email alerts</li>
+            </ul>
+          </div>
+          <div class="price-card highlighted">
+            <h3>Scale</h3>
+            <p class="price">$79</p>
+            <p class="label">per month</p>
+            <button class="primary">Go live</button>
+            <ul>
+              <li>50 monitors</li>
+              <li>15 min checks</li>
+              <li>Slack + webhook alerts</li>
+            </ul>
+          </div>
+          <div class="price-card">
+            <h3>Enterprise</h3>
+            <p class="price">Custom</p>
+            <p class="label">per month</p>
+            <button class="secondary">Talk to us</button>
+            <ul>
+              <li>Unlimited monitors</li>
+              <li>Private regions</li>
+              <li>SLA + SOC2</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>Screenshot Diff Monitor · Launch-ready visual QA for growth teams.</p>
+    </footer>
+  </body>
+</html>
